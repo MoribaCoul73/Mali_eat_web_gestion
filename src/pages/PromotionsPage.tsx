@@ -26,6 +26,7 @@ import {
   Badge,
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { PROMO_CODE_TYPE, PROMO_CODE_TYPE_LABELS } from '@/constants';
 import type { PromoCode } from '@/types';
 
 export function PromotionsPage() {
@@ -42,9 +43,10 @@ export function PromotionsPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
   const [form, setForm] = useState({
     code: '',
-    type: 'PERCENTAGE',
+    type: PROMO_CODE_TYPE.PERCENT as string,
     value: '',
     minOrderAmount: '0',
     maxUses: '100',
@@ -79,7 +81,7 @@ export function PromotionsPage() {
       setModalOpen(false);
       setForm({
         code: '',
-        type: 'PERCENTAGE',
+        type: PROMO_CODE_TYPE.PERCENT,
         value: '',
         minOrderAmount: '0',
         maxUses: '100',
@@ -94,12 +96,15 @@ export function PromotionsPage() {
   };
 
   const handleToggle = async (code: PromoCode) => {
+    setTogglingId(code.id);
     try {
       await toggleMutation.mutateAsync(code.id);
       toast.success('Statut modifié');
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       toast.error(error.response?.data?.message ?? 'Erreur');
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -258,10 +263,10 @@ export function PromotionsPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-slate-600">
-                        {code.type}
+                        {PROMO_CODE_TYPE_LABELS[code.type] ?? code.type}
                       </td>
                       <td className="px-4 py-3 text-sm font-semibold text-slate-700">
-                        {code.type === 'PERCENTAGE'
+                        {code.type === PROMO_CODE_TYPE.PERCENT
                           ? `${code.value}%`
                           : `${code.value} FCFA`}
                       </td>
@@ -283,14 +288,20 @@ export function PromotionsPage() {
                         <div className="flex justify-end gap-2">
                           <button
                             onClick={() => handleToggle(code)}
-                            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                            disabled={togglingId === code.id || deleteId === code.id}
+                            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
                             title="Activer/Désactiver"
                           >
-                            <Power className="h-4 w-4" />
+                            {togglingId === code.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Power className="h-4 w-4" />
+                            )}
                           </button>
                           <button
                             onClick={() => setDeleteId(code.id)}
-                            className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"
+                            disabled={togglingId === code.id || deleteId === code.id}
+                            className="rounded-lg p-2 text-rose-500 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -351,8 +362,8 @@ export function PromotionsPage() {
                     }
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-orange-500"
                   >
-                    <option value="PERCENTAGE">Pourcentage</option>
-                    <option value="FIXED">Montant fixe</option>
+                    <option value={PROMO_CODE_TYPE.PERCENT}>Pourcentage</option>
+                    <option value={PROMO_CODE_TYPE.FIXED}>Montant fixe</option>
                   </select>
                 </div>
                 <div>
@@ -468,6 +479,7 @@ export function PromotionsPage() {
         message="Cette action est irréversible."
         confirmLabel="Supprimer"
         variant="danger"
+        loading={deleteMutation.isPending}
         onConfirm={handleDelete}
         onCancel={() => setDeleteId(null)}
       />

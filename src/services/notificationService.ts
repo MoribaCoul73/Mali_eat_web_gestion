@@ -12,6 +12,7 @@ export interface AppNotification {
 }
 
 const STORAGE_KEY = 'app_notifications';
+export const NOTIFICATIONS_CHANGED_EVENT = 'app-notifications-changed';
 
 function loadFromStorage(): AppNotification[] {
   if (typeof window === 'undefined') return [];
@@ -26,6 +27,7 @@ function loadFromStorage(): AppNotification[] {
 function saveToStorage(notifs: AppNotification[]): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(notifs));
+  window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
 }
 
 export const notificationService = {

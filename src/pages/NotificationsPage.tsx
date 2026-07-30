@@ -1,19 +1,12 @@
 import { Bell, CheckCheck, Trash2, BellOff } from 'lucide-react';
 import { useNotifications } from '@/hooks/useNotifications';
-import { useRestaurantOrders } from '@/hooks/useDashboard';
-import { useRestaurant } from '@/hooks/useDashboard';
-import { useEffect } from 'react';
-import { notificationService } from '@/services/notificationService';
 import {
   PageHeader,
   EmptyState,
   Badge,
 } from '@/components/ui';
-import { ORDER_STATUS_LABELS } from '@/constants';
 
 export function NotificationsPage() {
-  const { data: restaurant } = useRestaurant();
-  const { data: orders } = useRestaurantOrders(restaurant?.id);
   const {
     notifications,
     unreadCount,
@@ -22,28 +15,6 @@ export function NotificationsPage() {
     deleteNotification,
     clearAll,
   } = useNotifications();
-
-  // Auto-generate notifications from new orders
-  useEffect(() => {
-    if (!orders) return;
-    const existingIds = new Set(
-      notificationService
-        .getAll()
-        .filter((n) => n.orderId)
-        .map((n) => `order-${n.orderId}`)
-    );
-    orders.forEach((order) => {
-      const key = `order-${order.id}`;
-      if (!existingIds.has(key)) {
-        notificationService.add({
-          title: 'Nouvelle commande',
-          body: `Commande #${order.id} - ${order.grandTotal.toFixed(2)} FCFA - ${ORDER_STATUS_LABELS[order.orderStatus] ?? order.orderStatus}`,
-          type: 'order',
-          orderId: order.id,
-        });
-      }
-    });
-  }, [orders]);
 
   return (
     <div>

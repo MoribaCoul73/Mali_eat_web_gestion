@@ -8,6 +8,7 @@ import type {
   UtilisateurDTO,
 } from '@/types';
 import { setToken, clearTokens, getToken } from '@/api/axios';
+import { notificationService } from '@/services/notificationService';
 
 function storeAuthData(data: AuthResponse): void {
   const accessToken = data.access_token ?? data.accessToken;
@@ -34,6 +35,7 @@ export const authService = {
       await apiClient.post(API_ENDPOINTS.AUTH.LOGOUT);
     } finally {
       clearTokens();
+      notificationService.clearAll();
     }
   },
 

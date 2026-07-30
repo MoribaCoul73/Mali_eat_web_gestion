@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { authService } from '@/services/authService';
 import type { LoginRequest, RegisterRequest, UtilisateurDTO } from '@/types';
 import {
@@ -30,6 +31,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UtilisateurDTO | null>(null);
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const init = async () => {
@@ -70,8 +72,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await authService.registerRestaurant(payload);
       },
       logout: async () => {
-        await authService.logout();
-        setUser(null);
+        try {
+          await authService.logout();
+        } finally {
+          // Local session state must be wiped even if the backend call
+          // fails (offline, expired token, etc.) so the UI always falls
+          // back to the logged-out state and redirects to /login.
+          queryClient.clear();
+          setUser(null);
+        }
       },
       refreshUser: async () => {
         const profile = await authService.getProfile();
@@ -79,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setToken(STORAGE_KEYS.USER, JSON.stringify(profile));
       },
     }),
-    [user, loading]
+    [user, loading, queryClient]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

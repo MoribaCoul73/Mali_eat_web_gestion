@@ -76,6 +76,34 @@ export const DAYS_OF_WEEK = [
   'Dimanche',
 ];
 
+// Backend stores the day as a java.time.DayOfWeek enum constant (English, uppercase).
+export const DAY_OF_WEEK_ENUM = [
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+  'SATURDAY',
+  'SUNDAY',
+];
+
+export const DAY_OF_WEEK_LABELS: Record<string, string> =
+  DAY_OF_WEEK_ENUM.reduce(
+    (acc, enumValue, i) => ({ ...acc, [enumValue]: DAYS_OF_WEEK[i] }),
+    {}
+  );
+
+// Backend stores the promo code discount type as a French enum constant.
+export const PROMO_CODE_TYPE = {
+  PERCENT: 'POURCENT',
+  FIXED: 'FIXE',
+} as const;
+
+export const PROMO_CODE_TYPE_LABELS: Record<string, string> = {
+  [PROMO_CODE_TYPE.PERCENT]: 'Pourcentage',
+  [PROMO_CODE_TYPE.FIXED]: 'Montant fixe',
+};
+
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/connexion',

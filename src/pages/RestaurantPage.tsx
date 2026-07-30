@@ -17,7 +17,7 @@ import {
   useSaveOpeningHours,
 } from '@/hooks/useRestaurant';
 import { PageHeader, LoadingState, ErrorState } from '@/components/ui';
-import { DAYS_OF_WEEK } from '@/constants';
+import { DAY_OF_WEEK_ENUM, DAY_OF_WEEK_LABELS } from '@/constants';
 import type { HoraireDTO } from '@/types';
 
 export function RestaurantPage() {
@@ -340,7 +340,7 @@ function OpeningHoursCard({ restaurantId }: { restaurantId: number }) {
       setSchedule(hours);
     } else {
       setSchedule(
-        DAYS_OF_WEEK.map((day, i) => ({
+        DAY_OF_WEEK_ENUM.map((day) => ({
           id: 0,
           jour: day,
           heureOuverture: '09:00',
@@ -380,7 +380,7 @@ function OpeningHoursCard({ restaurantId }: { restaurantId: number }) {
             <div key={i} className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-slate-700">
-                  {h.jour}
+                  {DAY_OF_WEEK_LABELS[h.jour] ?? h.jour}
                 </span>
                 <label className="flex items-center gap-1.5 text-xs text-slate-500">
                   <input

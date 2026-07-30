@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import { notificationService } from '@/services/notificationService';
+import {
+  NOTIFICATIONS_CHANGED_EVENT,
+  notificationService,
+} from '@/services/notificationService';
 import type { AppNotification } from '@/services/notificationService';
 
 export function useNotifications() {
@@ -31,6 +34,8 @@ export function useNotifications() {
 
   useEffect(() => {
     refresh();
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, refresh);
   }, []);
 
   return {

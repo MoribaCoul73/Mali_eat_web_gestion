@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Phone, Lock, Eye, EyeOff, ArrowLeft, ChefHat } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { setRememberMe as persistRememberMe } from '@/api/axios';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -11,6 +12,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +31,8 @@ export function LoginPage() {
   
     try {
       const username = `+223${phone}`;
-  
+
+      persistRememberMe(rememberMe);
       await login({
         username,
         password,
@@ -160,7 +163,12 @@ export function LoginPage() {
 
             <div className="flex items-center justify-between">
               <label className="flex items-center gap-2 text-sm text-slate-600">
-                <input type="checkbox" className="rounded border-slate-300" />
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="rounded border-slate-300"
+                />
                 Se souvenir de moi
               </label>
               <Link

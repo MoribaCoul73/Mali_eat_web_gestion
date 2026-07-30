@@ -5,17 +5,37 @@ import axios, {
 } from 'axios';
 import { API_BASE_URL, STORAGE_KEYS } from '@/constants';
 
-const STORAGE = typeof window !== 'undefined' ? window.localStorage : null;
+// "Remember me" controls whether tokens survive a browser close (localStorage)
+// or are cleared with the session (sessionStorage). Preference itself lives in
+// localStorage since it isn't sensitive and must outlive a session-only login.
+const REMEMBER_ME_KEY = 'auth_remember_me';
 
-export const getToken = (key: string): string | null =>
-  STORAGE ? STORAGE.getItem(key) : null;
+function getActiveStorage(): Storage | null {
+  if (typeof window === 'undefined') return null;
+  return window.localStorage.getItem(REMEMBER_ME_KEY) === 'false'
+    ? window.sessionStorage
+    : window.localStorage;
+}
+
+export const setRememberMe = (remember: boolean): void => {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(REMEMBER_ME_KEY, remember ? 'true' : 'false');
+};
+
+export const getToken = (key: string): string | null => {
+  const storage = getActiveStorage();
+  return storage ? storage.getItem(key) : null;
+};
 
 export const setToken = (key: string, value: string): void => {
-  if (STORAGE) STORAGE.setItem(key, value);
+  const storage = getActiveStorage();
+  if (storage) storage.setItem(key, value);
 };
 
 export const removeToken = (key: string): void => {
-  if (STORAGE) STORAGE.removeItem(key);
+  if (typeof window === 'undefined') return;
+  window.localStorage.removeItem(key);
+  window.sessionStorage.removeItem(key);
 };
 
 export const clearTokens = (): void => {
