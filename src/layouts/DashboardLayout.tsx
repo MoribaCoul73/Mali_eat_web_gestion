@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRestaurant } from '@/hooks/useDashboard';
+import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 
 const navItems = [
   { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
@@ -38,7 +39,8 @@ export function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { data: restaurant} = useRestaurant();
+  const { data: restaurant } = useRestaurant();
+  const { pendingCount } = useRealtimeOrders(restaurant?.id);
 
   const handleLogout = async () => {
     await logout();
@@ -94,6 +96,11 @@ export function DashboardLayout() {
             >
               <item.icon className="h-5 w-5 flex-shrink-0" />
               {item.label}
+              {item.to === '/orders' && pendingCount > 0 && (
+                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1.5 text-xs font-semibold text-white">
+                  {pendingCount > 99 ? '99+' : pendingCount}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -133,7 +140,7 @@ export function DashboardLayout() {
           </div>
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-              <span className={`h-2 w-2 rounded-full ${restaurant?.available ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+              <span className={`h-2 w-2 rounded-full ${restaurant?.available ? 'bg-emerald-500' : 'bg-red-400'}`} />
               {restaurant?.available ? 'En ligne' : 'Hors ligne'}
             </span>
           </div>

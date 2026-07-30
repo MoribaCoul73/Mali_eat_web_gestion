@@ -178,7 +178,7 @@ export function RestaurantPage() {
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  restaurant.available ? 'bg-emerald-500' : 'bg-slate-400'
+                  restaurant.available ? 'bg-emerald-500' : 'bg-red-400'
                 }`}
               />
               {restaurant.available ? 'En ligne' : 'Hors ligne'}

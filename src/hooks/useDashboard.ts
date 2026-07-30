@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { restaurantService } from '@/services/restaurantService';
 import { foodService } from '@/services/foodService';
@@ -48,66 +49,65 @@ export function useDashboardStats(restaurantId?: number) {
   const ordersQuery = useRestaurantOrders(restaurantId);
   const reviewsQuery = useRestaurantReviews(restaurantId);
 
-  return useQuery<DashboardStats>({
-    queryKey: ['dashboard-stats', restaurantId],
-    queryFn: () => {
-      const foods = foodsQuery.data ?? [];
-      const orders = ordersQuery.data ?? [];
-      const reviews = reviewsQuery.data ?? [];
+  const isLoading =
+    foodsQuery.isLoading || ordersQuery.isLoading || reviewsQuery.isLoading;
+  const isError =
+    foodsQuery.isError || ordersQuery.isError || reviewsQuery.isError;
 
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+  const data = useMemo<DashboardStats | undefined>(() => {
+    if (!foodsQuery.data || !ordersQuery.data || !reviewsQuery.data) {
+      return undefined;
+    }
 
-      const todayOrders = orders.filter(
-        (o) => new Date(o.orderDate) >= today
-      );
+    const foods = foodsQuery.data;
+    const orders = ordersQuery.data;
+    const reviews = reviewsQuery.data;
 
-      const totalRevenue = orders
-        .filter(
-          (o) =>
-            o.orderStatus === ORDER_STATUS.LIVREE ||
-            o.orderStatus === ORDER_STATUS.EN_LIVRAISON
-        )
-        .reduce((sum, o) => sum + (o.grandTotal ?? 0), 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-      const pending = orders.filter(
-        (o) => o.orderStatus === ORDER_STATUS.EN_ATTENTE
-      ).length;
-      const completed = orders.filter(
-        (o) => o.orderStatus === ORDER_STATUS.LIVREE
-      ).length;
-      const cancelled = orders.filter(
-        (o) => o.orderStatus === ORDER_STATUS.ANNULEE
-      ).length;
-      const available = foods.filter((f) => f.available).length;
-      const unavailable = foods.filter((f) => !f.available).length;
+    const todayOrders = orders.filter((o) => new Date(o.orderDate) >= today);
 
-      const uniqueCustomers = new Set(orders.map((o) => o.userId)).size;
-      const avgRating =
-        reviews.length > 0
-          ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
-          : 0;
+    const totalRevenue = orders
+      .filter(
+        (o) =>
+          o.orderStatus === ORDER_STATUS.LIVREE ||
+          o.orderStatus === ORDER_STATUS.EN_LIVRAISON
+      )
+      .reduce((sum, o) => sum + (o.grandTotal ?? 0), 0);
 
-      return {
-        totalRevenue,
-        totalOrders: orders.length,
-        pendingOrders: pending,
-        completedOrders: completed,
-        cancelledOrders: cancelled,
-        availableFoods: available,
-        unavailableFoods: unavailable,
-        totalCustomers: uniqueCustomers,
-        totalReviews: reviews.length,
-        averageRating: avgRating,
-        todayOrders: todayOrders.length,
-      };
-    },
-    enabled:
-      !!restaurantId &&
-      foodsQuery.isSuccess &&
-      ordersQuery.isSuccess &&
-      reviewsQuery.isSuccess,
-    // recompute when source data changes
-    refetchOnMount: true,
-  });
+    const pending = orders.filter(
+      (o) => o.orderStatus === ORDER_STATUS.EN_ATTENTE
+    ).length;
+    const completed = orders.filter(
+      (o) => o.orderStatus === ORDER_STATUS.LIVREE
+    ).length;
+    const cancelled = orders.filter(
+      (o) => o.orderStatus === ORDER_STATUS.ANNULEE
+    ).length;
+    const available = foods.filter((f) => f.available).length;
+    const unavailable = foods.filter((f) => !f.available).length;
+
+    const uniqueCustomers = new Set(orders.map((o) => o.userId)).size;
+    const avgRating =
+      reviews.length > 0
+        ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+        : 0;
+
+    return {
+      totalRevenue,
+      totalOrders: orders.length,
+      pendingOrders: pending,
+      completedOrders: completed,
+      cancelledOrders: cancelled,
+      availableFoods: available,
+      unavailableFoods: unavailable,
+      totalCustomers: uniqueCustomers,
+      totalReviews: reviews.length,
+      averageRating: avgRating,
+      todayOrders: todayOrders.length,
+    };
+  }, [foodsQuery.data, ordersQuery.data, reviewsQuery.data]);
+
+  return { data, isLoading, isError };
 }

@@ -25,9 +25,9 @@ export const promotionService = {
     );
   },
 
-  // Admin promo codes
+  // Codes promo du restaurant courant
   async getAllPromoCodes(): Promise<PromoCode[]> {
-    return apiClient.get<PromoCode[]>(`${API_ENDPOINTS.PROMO_CODES}/all`);
+    return apiClient.get<PromoCode[]>(`${API_ENDPOINTS.PROMO_CODES}/mine`);
   },
 
   async createPromoCode(data: Partial<PromoCode>): Promise<PromoCode> {

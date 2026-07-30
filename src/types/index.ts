@@ -159,6 +159,15 @@ export interface OrderDTO {
   notes?: string;
 }
 
+export interface RestaurantOrderEvent {
+  type: 'NEW_ORDER' | 'ORDER_CANCELLED';
+  orderId: number;
+  temporaryId?: string;
+  grandTotal: number;
+  pendingCount: number;
+  timestamp: string;
+}
+
 export interface PaymentDTO {
   id: number;
   orderId: number;

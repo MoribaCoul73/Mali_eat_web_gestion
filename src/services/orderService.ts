@@ -47,6 +47,16 @@ export const orderService = {
       `${API_ENDPOINTS.ORDER}/payment-status/${id}?status=${status}`
     );
   },
+
+  async getPendingCount(
+    restaurantId: number,
+    status: string = ORDER_STATUS.EN_ATTENTE
+  ): Promise<number> {
+    const data = await apiClient.get<{ count?: number }>(
+      `${API_ENDPOINTS.ORDER}/restaurant/${restaurantId}/count?status=${status}`
+    );
+    return data.count ?? 0;
+  },
 };
 
 export const ORDER_STATUSES = Object.values(ORDER_STATUS);

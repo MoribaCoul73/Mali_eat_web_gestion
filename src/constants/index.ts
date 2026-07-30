@@ -1,6 +1,8 @@
 export const API_BASE_URL =
   'https://confused-farah-malieats-e30e6967.koyeb.app';
 
+export const WS_URL = `${API_BASE_URL.replace(/^http/, 'ws')}/ws/websocket`;
+
 export const STORAGE_KEYS = {
   ACCESS_TOKEN: 'access_token',
   REFRESH_TOKEN: 'refresh_token',
@@ -103,7 +105,7 @@ export const API_ENDPOINTS = {
   RATINGS: '/api/ratings',
   HOURS: '/api/horaires',
   PROMO: '/api/food/promo',
-  PROMO_CODES: '/admin/promo-codes',
+  PROMO_CODES: '/api/restaurants/promo-codes',
   FAVORITES: '/api/favorites',
   ADDITIVES: '/api/additives',
   ADDRESS: '/api/address',

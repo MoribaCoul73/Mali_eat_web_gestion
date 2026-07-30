@@ -10,14 +10,13 @@ import {
   ArrowUpDown,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useQuery } from '@tanstack/react-query';
 import { useRestaurant } from '@/hooks/useDashboard';
 import {
   useFoods,
   useDeleteFood,
   useToggleFoodAvailability,
 } from '@/hooks/useFoods';
-import { categoryService } from '@/services/categoryService';
+import { useCategories } from '@/hooks/useCategories';
 import {
   PageHeader,
   LoadingState,
@@ -36,10 +35,7 @@ export function FoodsPage() {
   const { data: restaurant } = useRestaurant();
   const restaurantId = restaurant?.id;
   const { data: foods, isLoading, isError, refetch } = useFoods(restaurantId);
-  const { data: categories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => categoryService.getAll(),
-  });
+  const { data: categories } = useCategories();
 
   const deleteMutation = useDeleteFood();
   const toggleMutation = useToggleFoodAvailability();
@@ -71,6 +67,11 @@ export function FoodsPage() {
     });
     return sorted;
   }, [foods, search, sortField, sortAsc]);
+
+  const categoryById = useMemo(
+    () => new Map((categories ?? []).map((c) => [c.id, c])),
+    [categories]
+  );
 
   const totalPages = Math.ceil(filtered.length / DEFAULT_PAGE_SIZE);
   const paginated = filtered.slice(
@@ -217,9 +218,10 @@ export function FoodsPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {paginated.map((food) => {
-                    const cat = categories?.find(
-                      (c) => c.id === food.categoryId
-                    );
+                    const cat =
+                      food.categoryId !== undefined
+                        ? categoryById.get(food.categoryId)
+                        : undefined;
                     return (
                       <tr key={food.id} className="hover:bg-slate-50">
                         <td className="px-4 py-3">
