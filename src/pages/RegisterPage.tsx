@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ChefHat,
   User,
   Mail,
   Phone,
@@ -77,8 +76,8 @@ export function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-orange-50 px-6 py-12">
       <div className="w-full max-w-2xl">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500">
-            <ChefHat className="h-7 w-7 text-white" />
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500 overflow-hidden">
+            <img src="/logo.png" alt="MaliEats" className="h-full w-full object-cover" />
           </div>
           <h1 className="text-2xl font-bold text-slate-800">
             Créer votre restaurant

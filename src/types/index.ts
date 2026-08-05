@@ -212,6 +212,9 @@ export interface PromoCode {
   active: boolean;
   startDate: string;
   endDate: string;
+  scope?: string;
+  foodIds?: number[];
+  categoryIds?: number[];
 }
 
 export interface PromoResponse {

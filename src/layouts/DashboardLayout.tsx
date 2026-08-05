@@ -17,7 +17,6 @@ import {
   LogOut,
   Menu,
   X,
-  ChefHat,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRestaurant } from '@/hooks/useDashboard';
@@ -99,9 +98,7 @@ export function DashboardLayout() {
       >
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500">
-              <ChefHat className="h-5 w-5 text-white" />
-            </div>
+            <img src="/logo.png" alt="MaliEats" className="h-9 w-9 rounded-lg object-cover" />
             <span className="text-lg font-bold text-slate-800">MaliEats</span>
           </div>
           <button

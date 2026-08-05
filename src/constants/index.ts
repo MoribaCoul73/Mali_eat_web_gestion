@@ -1,5 +1,4 @@
-export const API_BASE_URL =
-  'https://confused-farah-malieats-e30e6967.koyeb.app';
+export const API_BASE_URL = 'https://api.malieats.cloud';
 
 export const WS_URL = `${API_BASE_URL.replace(/^http/, 'ws')}/ws/websocket`;
 
@@ -104,6 +103,19 @@ export const PROMO_CODE_TYPE_LABELS: Record<string, string> = {
   [PROMO_CODE_TYPE.FIXED]: 'Montant fixe',
 };
 
+// Backend stores the promo code scope as a French enum constant.
+export const PROMO_CODE_SCOPE = {
+  ALL: 'TOUT_LE_RESTAURANT',
+  CATEGORIES: 'CATEGORIES',
+  FOODS: 'PLATS',
+} as const;
+
+export const PROMO_CODE_SCOPE_LABELS: Record<string, string> = {
+  [PROMO_CODE_SCOPE.ALL]: 'Tout le restaurant',
+  [PROMO_CODE_SCOPE.CATEGORIES]: 'Certaines catégories',
+  [PROMO_CODE_SCOPE.FOODS]: 'Certains plats',
+};
+
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/connexion',
@@ -140,4 +152,5 @@ export const API_ENDPOINTS = {
   CART: '/api/cart',
   MESSAGES: '/api/messages',
   EXPO: '/api/expo',
+  UPLOAD_IMAGE: '/api/upload/image',
 } as const;

@@ -17,6 +17,7 @@ import {
   useSaveOpeningHours,
 } from '@/hooks/useRestaurant';
 import { PageHeader, LoadingState, ErrorState } from '@/components/ui';
+import { ImageUpload } from '@/components/ImageUpload';
 import { DAY_OF_WEEK_ENUM, DAY_OF_WEEK_LABELS } from '@/constants';
 import type { HoraireDTO } from '@/types';
 
@@ -227,31 +228,25 @@ export function RestaurantPage() {
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-700">
                 <ImageIcon className="mr-1 inline h-4 w-4" />
-                URL de la bannière
+                Bannière
               </label>
-              <input
-                type="url"
-                value={form.imageUrl}
-                onChange={(e) =>
-                  setForm({ ...form, imageUrl: e.target.value })
-                }
-                placeholder="https://..."
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-orange-500"
+              <ImageUpload
+                value={form.imageUrl || undefined}
+                onUploaded={(url) => setForm({ ...form, imageUrl: url })}
+                onRemove={() => setForm({ ...form, imageUrl: '' })}
+                className="h-32 w-full"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-700">
                 <ImageIcon className="mr-1 inline h-4 w-4" />
-                URL du logo
+                Logo
               </label>
-              <input
-                type="url"
-                value={form.logoUrl}
-                onChange={(e) =>
-                  setForm({ ...form, logoUrl: e.target.value })
-                }
-                placeholder="https://..."
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-orange-500"
+              <ImageUpload
+                value={form.logoUrl || undefined}
+                onUploaded={(url) => setForm({ ...form, logoUrl: url })}
+                onRemove={() => setForm({ ...form, logoUrl: '' })}
+                className="h-24 w-24"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">

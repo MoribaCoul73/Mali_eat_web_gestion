@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { X, Loader2, Plus, Trash2 } from 'lucide-react';
+import { X, Loader2, Plus, Trash2, ImagePlus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { FoodDTO } from '@/types';
 import {
   useCreateFood,
   useUpdateFood,
 } from '@/hooks/useFoods';
+import { ImageUpload } from '@/components/ImageUpload';
 import type { CategoryDTO } from '@/types';
 
 interface FoodFormModalProps {
@@ -33,7 +34,6 @@ export function FoodFormModal({
     price: '',
     time: '',
     categoryId: '',
-    imageUrl: '',
     available: true,
   });
   const [tags, setTags] = useState<string[]>([]);
@@ -48,7 +48,6 @@ export function FoodFormModal({
         price: String(food.price ?? ''),
         time: food.time ?? '',
         categoryId: food.categoryId ? String(food.categoryId) : '',
-        imageUrl: '',
         available: food.available,
       });
       setTags(food.foodTags ?? []);
@@ -60,7 +59,6 @@ export function FoodFormModal({
         price: '',
         time: '',
         categoryId: '',
-        imageUrl: '',
         available: true,
       });
       setTags([]);
@@ -75,14 +73,6 @@ export function FoodFormModal({
     if (t && !tags.includes(t)) {
       setTags([...tags, t]);
       setTagInput('');
-    }
-  };
-
-  const handleAddImageUrl = () => {
-    const url = form.imageUrl.trim();
-    if (url && !imageUrlList.includes(url)) {
-      setImageUrlList([...imageUrlList, url]);
-      setForm({ ...form, imageUrl: '' });
     }
   };
 
@@ -261,57 +251,41 @@ export function FoodFormModal({
             )}
           </div>
 
-          {/* Image URLs */}
+          {/* Images */}
           <div>
             <label className="mb-1.5 block text-sm font-medium text-slate-700">
-              Images (URLs)
+              Images du plat
             </label>
-            <div className="flex gap-2">
-              <input
-                type="url"
-                value={form.imageUrl}
-                onChange={(e) =>
-                  setForm({ ...form, imageUrl: e.target.value })
-                }
-                placeholder="https://..."
-                className="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-orange-500"
-              />
-              <button
-                type="button"
-                onClick={handleAddImageUrl}
-                className="rounded-lg bg-slate-100 px-3 text-slate-600 hover:bg-slate-200"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            </div>
-            {imageUrlList.length > 0 && (
-              <div className="mt-2 space-y-2">
-                {imageUrlList.map((url, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2"
+            <div className="flex flex-wrap gap-2">
+              {imageUrlList.map((url, i) => (
+                <div
+                  key={i}
+                  className="group relative h-20 w-20 overflow-hidden rounded-lg border border-slate-200"
+                >
+                  <img
+                    src={url}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setImageUrlList(imageUrlList.filter((_, x) => x !== i))
+                    }
+                    className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-rose-600 opacity-0 transition group-hover:opacity-100"
                   >
-                    <img
-                      src={url}
-                      alt=""
-                      className="h-8 w-8 rounded object-cover"
-                    />
-                    <span className="flex-1 truncate text-xs text-slate-600">
-                      {url}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setImageUrlList(imageUrlList.filter((_, x) => x !== i))
-                      }
-                      className="text-rose-500 hover:text-rose-700"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+              <ImageUpload
+                onUploaded={(url) =>
+                  setImageUrlList((prev) => [...prev, url])
+                }
+                className="h-20 w-20"
+                placeholder={<ImagePlus className="h-5 w-5" />}
+              />
+            </div>
           </div>
 
           <label className="flex items-center gap-2 text-sm text-slate-700">

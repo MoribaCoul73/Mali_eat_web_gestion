@@ -8,6 +8,7 @@ import {
   X,
   Loader2,
   TrendingDown,
+  UtensilsCrossed,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
@@ -18,6 +19,8 @@ import {
   useDeletePromoCode,
   useDeactivateFoodPromo,
 } from '@/hooks/usePromotions';
+import { useRestaurant, useRestaurantFoods } from '@/hooks/useDashboard';
+import { useCategories } from '@/hooks/useCategories';
 import {
   PageHeader,
   LoadingState,
@@ -26,8 +29,27 @@ import {
   Badge,
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { PROMO_CODE_TYPE, PROMO_CODE_TYPE_LABELS } from '@/constants';
+import {
+  PROMO_CODE_TYPE,
+  PROMO_CODE_TYPE_LABELS,
+  PROMO_CODE_SCOPE,
+  PROMO_CODE_SCOPE_LABELS,
+} from '@/constants';
 import type { PromoCode } from '@/types';
+
+const emptyForm = {
+  code: '',
+  type: PROMO_CODE_TYPE.PERCENT as string,
+  value: '',
+  minOrderAmount: '0',
+  maxUses: '100',
+  oneUsePerUser: false,
+  startDate: '',
+  endDate: '',
+  scope: PROMO_CODE_SCOPE.ALL as string,
+  foodIds: [] as number[],
+  categoryIds: [] as number[],
+};
 
 export function PromotionsPage() {
   const { data: promos, isLoading: promosLoading } = useActivePromos();
@@ -41,24 +63,50 @@ export function PromotionsPage() {
   const deleteMutation = useDeletePromoCode();
   const deactivateFoodPromo = useDeactivateFoodPromo();
 
+  const { data: restaurant } = useRestaurant();
+  const restaurantId = restaurant?.id;
+  const { data: restaurantFoods, isLoading: foodsLoading } =
+    useRestaurantFoods(restaurantId);
+  const { data: categories, isLoading: categoriesLoading } = useCategories();
+
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [togglingId, setTogglingId] = useState<number | null>(null);
-  const [form, setForm] = useState({
-    code: '',
-    type: PROMO_CODE_TYPE.PERCENT as string,
-    value: '',
-    minOrderAmount: '0',
-    maxUses: '100',
-    oneUsePerUser: false,
-    startDate: '',
-    endDate: '',
-  });
+  const [form, setForm] = useState(emptyForm);
+
+  const toggleFoodId = (id: number) => {
+    setForm((f) => ({
+      ...f,
+      foodIds: f.foodIds.includes(id)
+        ? f.foodIds.filter((x) => x !== id)
+        : [...f.foodIds, id],
+    }));
+  };
+
+  const toggleCategoryId = (id: number) => {
+    setForm((f) => ({
+      ...f,
+      categoryIds: f.categoryIds.includes(id)
+        ? f.categoryIds.filter((x) => x !== id)
+        : [...f.categoryIds, id],
+    }));
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.code || !form.value) {
       toast.error('Code et valeur sont obligatoires');
+      return;
+    }
+    if (form.scope === PROMO_CODE_SCOPE.FOODS && form.foodIds.length === 0) {
+      toast.error('Sélectionnez au moins un plat');
+      return;
+    }
+    if (
+      form.scope === PROMO_CODE_SCOPE.CATEGORIES &&
+      form.categoryIds.length === 0
+    ) {
+      toast.error('Sélectionnez au moins une catégorie');
       return;
     }
     try {
@@ -76,19 +124,17 @@ export function PromotionsPage() {
           new Date(Date.now() + 30 * 86400000)
             .toISOString()
             .split('T')[0],
+        scope: form.scope,
+        foodIds:
+          form.scope === PROMO_CODE_SCOPE.FOODS ? form.foodIds : [],
+        categoryIds:
+          form.scope === PROMO_CODE_SCOPE.CATEGORIES
+            ? form.categoryIds
+            : [],
       });
       toast.success('Code promo créé');
       setModalOpen(false);
-      setForm({
-        code: '',
-        type: PROMO_CODE_TYPE.PERCENT,
-        value: '',
-        minOrderAmount: '0',
-        maxUses: '100',
-        oneUsePerUser: false,
-        startDate: '',
-        endDate: '',
-      });
+      setForm(emptyForm);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       toast.error(error.response?.data?.message ?? 'Erreur');
@@ -247,6 +293,9 @@ export function PromotionsPage() {
                       Utilisations
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">
+                      Portée
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">
                       Statut
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">
@@ -272,6 +321,13 @@ export function PromotionsPage() {
                       </td>
                       <td className="px-4 py-3 text-sm text-slate-600">
                         {code.uses} / {code.maxUses}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-slate-600">
+                        {!code.scope || code.scope === PROMO_CODE_SCOPE.ALL
+                          ? 'Tout le menu'
+                          : code.scope === PROMO_CODE_SCOPE.FOODS
+                            ? `${code.foodIds?.length ?? 0} plat(s)`
+                            : `${code.categoryIds?.length ?? 0} catégorie(s)`}
                       </td>
                       <td className="px-4 py-3">
                         <Badge
@@ -410,6 +466,124 @@ export function PromotionsPage() {
                   />
                 </div>
               </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Portée du code
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {Object.values(PROMO_CODE_SCOPE).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setForm({ ...form, scope: s })}
+                      className={`rounded-lg border px-2 py-2 text-xs font-medium transition ${
+                        form.scope === s
+                          ? 'border-orange-500 bg-orange-50 text-orange-700'
+                          : 'border-slate-300 text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {PROMO_CODE_SCOPE_LABELS[s]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {form.scope === PROMO_CODE_SCOPE.FOODS && (
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    Plats concernés * ({form.foodIds.length} sélectionné(s))
+                  </label>
+                  {foodsLoading ? (
+                    <LoadingState />
+                  ) : !restaurantFoods || restaurantFoods.length === 0 ? (
+                    <p className="text-sm text-slate-400">
+                      Aucun plat disponible.
+                    </p>
+                  ) : (
+                    <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto rounded-lg border border-slate-200 p-2">
+                      {restaurantFoods.map((food) => {
+                        const selected = form.foodIds.includes(food.id);
+                        return (
+                          <button
+                            key={food.id}
+                            type="button"
+                            onClick={() => toggleFoodId(food.id)}
+                            className={`flex items-center gap-2 rounded-lg border p-2 text-left transition ${
+                              selected
+                                ? 'border-orange-500 bg-orange-50'
+                                : 'border-slate-200 hover:bg-slate-50'
+                            }`}
+                          >
+                            {food.imageUrl?.[0] ? (
+                              <img
+                                src={food.imageUrl[0]}
+                                alt={food.title}
+                                className="h-10 w-10 flex-shrink-0 rounded-md object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-slate-100">
+                                <UtensilsCrossed className="h-4 w-4 text-slate-400" />
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs font-medium text-slate-800">
+                                {food.title}
+                              </p>
+                              <p className="text-xs text-slate-500">
+                                {food.price.toFixed(2)} FCFA
+                              </p>
+                            </div>
+                            <input
+                              type="checkbox"
+                              readOnly
+                              checked={selected}
+                              className="h-4 w-4 flex-shrink-0 rounded border-slate-300"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {form.scope === PROMO_CODE_SCOPE.CATEGORIES && (
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    Catégories concernées * (
+                    {form.categoryIds.length} sélectionnée(s))
+                  </label>
+                  {categoriesLoading ? (
+                    <LoadingState />
+                  ) : !categories || categories.length === 0 ? (
+                    <p className="text-sm text-slate-400">
+                      Aucune catégorie disponible.
+                    </p>
+                  ) : (
+                    <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto rounded-lg border border-slate-200 p-2">
+                      {categories.map((cat) => {
+                        const selected = form.categoryIds.includes(cat.id);
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => toggleCategoryId(cat.id)}
+                            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                              selected
+                                ? 'border-orange-500 bg-orange-50 text-orange-700'
+                                : 'border-slate-300 text-slate-600 hover:bg-slate-50'
+                            }`}
+                          >
+                            {cat.title}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-slate-700">

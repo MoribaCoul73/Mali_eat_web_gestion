@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Phone, Lock, Eye, EyeOff, ArrowLeft, ChefHat } from 'lucide-react';
+import { Phone, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { setRememberMe as persistRememberMe } from '@/api/axios';
@@ -58,8 +58,8 @@ export function LoginPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15),transparent_50%)]" />
         <div className="relative z-10 flex flex-col justify-between p-12 text-white">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
-              <ChefHat className="h-6 w-6" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm overflow-hidden">
+              <img src="/logo.png" alt="MaliEats" className="h-full w-full object-cover" />
             </div>
             <span className="text-2xl font-bold">MaliEats</span>
           </div>
