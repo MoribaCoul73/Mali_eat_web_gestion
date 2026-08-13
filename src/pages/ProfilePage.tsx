@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { userService } from '@/services/userService';
 import { PageHeader, Card } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ImageUpload } from '@/components/ImageUpload';
 
 export function ProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -102,30 +103,20 @@ export function ProfilePage() {
           </h3>
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-orange-100">
-                {profileForm.profile ? (
-                  <img
-                    src={profileForm.profile}
-                    alt=""
-                    className="h-16 w-16 rounded-full object-cover"
-                  />
-                ) : (
-                  <User className="h-8 w-8 text-orange-500" />
-                )}
-              </div>
-              <div className="flex-1">
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  URL de l'avatar
-                </label>
-                <input
-                  type="url"
-                  value={profileForm.profile}
-                  onChange={(e) =>
-                    setProfileForm({ ...profileForm, profile: e.target.value })
-                  }
-                  placeholder="https://..."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-orange-500"
-                />
+              <ImageUpload
+                value={profileForm.profile || undefined}
+                onUploaded={(url) =>
+                  setProfileForm({ ...profileForm, profile: url })
+                }
+                onRemove={() => setProfileForm({ ...profileForm, profile: '' })}
+                className="h-16 w-16 rounded-full bg-orange-100"
+                placeholder={<User className="h-6 w-6 text-orange-500" />}
+                alt="Photo de profil"
+                label="Changer la photo"
+                hoverLabel="Changer la photo"
+              />
+              <div className="flex-1 text-sm text-slate-500">
+                Cliquez sur l'image pour choisir une photo de profil.
               </div>
             </div>
 

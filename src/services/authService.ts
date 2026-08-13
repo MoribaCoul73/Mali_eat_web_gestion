@@ -42,7 +42,7 @@ export const authService = {
   async refreshToken(refreshToken: string): Promise<AuthResponse> {
     const data = await apiClient.post<AuthResponse>(
       API_ENDPOINTS.AUTH.REFRESH,
-      { refreshToken }
+      { refresh_token: refreshToken }
     );
     storeAuthData(data);
     return data;

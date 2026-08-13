@@ -1,4 +1,4 @@
-import { X, MapPin, CreditCard, User, Clock, Truck } from 'lucide-react';
+import { X, MapPin, CreditCard, User, Clock, Truck, KeyRound } from 'lucide-react';
 import {
   ORDER_STATUS,
   ORDER_STATUS_LABELS,
@@ -11,15 +11,11 @@ import type { OrderDTO } from '@/types';
 interface OrderDetailModalProps {
   order: OrderDTO;
   onClose: () => void;
-  onStatusChange: (id: number, status: string) => void;
-  updating: boolean;
 }
 
 export function OrderDetailModal({
   order,
   onClose,
-  onStatusChange,
-  updating,
 }: OrderDetailModalProps) {
   const items = order.orderItems?.length
     ? order.orderItems
@@ -71,6 +67,22 @@ export function OrderDetailModal({
                 order.paymentStatus}
             </span>
           </div>
+
+          {/* Pickup code — shown only while the order awaits the driver */}
+          {order.orderStatus === ORDER_STATUS.EN_PREPARATION &&
+            order.pickupCode && (
+              <div className="flex items-center gap-4 rounded-xl border-2 border-orange-400 bg-orange-50 px-5 py-4">
+                <KeyRound className="h-8 w-8 flex-shrink-0 text-orange-500" />
+                <div>
+                  <p className="text-xs font-semibold uppercase text-orange-700">
+                    Code de retrait à communiquer au livreur
+                  </p>
+                  <p className="mt-1 font-mono text-4xl font-extrabold tracking-[0.3em] text-orange-800">
+                    {order.pickupCode}
+                  </p>
+                </div>
+              </div>
+            )}
 
           {/* Customer & delivery info */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -179,28 +191,6 @@ export function OrderDetailModal({
                 <span>Total</span>
                 <span>{order.grandTotal.toFixed(2)} FCFA</span>
               </div>
-            </div>
-          </div>
-
-          {/* Status actions */}
-          <div>
-            <h3 className="mb-2 text-sm font-semibold text-slate-700">
-              Changer le statut
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {Object.values(ORDER_STATUS).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => onStatusChange(order.id, s)}
-                  disabled={updating || order.orderStatus === s}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition disabled:opacity-40 ${
-                    ORDER_STATUS_COLORS[s] ??
-                    'border-slate-200 bg-white text-slate-600'
-                  } ${order.orderStatus === s ? 'ring-2 ring-orange-500/30' : 'hover:opacity-80'}`}
-                >
-                  {ORDER_STATUS_LABELS[s]}
-                </button>
-              ))}
             </div>
           </div>
 

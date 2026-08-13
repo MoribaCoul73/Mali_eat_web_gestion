@@ -7,9 +7,8 @@ import {
   Eye,
   Loader2,
 } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { useRestaurant } from '@/hooks/useDashboard';
-import { useOrders, useUpdateOrderStatus } from '@/hooks/useOrders';
+import { useOrders } from '@/hooks/useOrders';
 import {
   PageHeader,
   LoadingState,
@@ -47,7 +46,6 @@ export function OrdersPage() {
   const { data: restaurant } = useRestaurant();
   const restaurantId = restaurant?.id;
   const { data: orders, isLoading, isError, refetch } = useOrders(restaurantId);
-  const statusMutation = useUpdateOrderStatus();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -78,16 +76,6 @@ export function OrdersPage() {
     page * DEFAULT_PAGE_SIZE,
     (page + 1) * DEFAULT_PAGE_SIZE
   );
-
-  const handleStatusChange = async (id: number, status: string) => {
-    try {
-      await statusMutation.mutateAsync({ id, status });
-      toast.success('Statut mis à jour');
-    } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      toast.error(error.response?.data?.message ?? 'Erreur');
-    }
-  };
 
   return (
     <div>
@@ -176,6 +164,9 @@ export function OrdersPage() {
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">
                       Statut
                     </th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">
+                      Code retrait
+                    </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">
                       Actions
                     </th>
@@ -213,23 +204,25 @@ export function OrdersPage() {
                         </Badge>
                       </td>
                       <td className="px-4 py-3">
-                        <select
-                          value={order.orderStatus}
-                          onChange={(e) =>
-                            handleStatusChange(order.id, e.target.value)
-                          }
-                          disabled={statusMutation.isPending}
-                          className={`rounded-full border px-2.5 py-1 text-xs font-medium outline-none ${
+                        <Badge
+                          className={
                             ORDER_STATUS_COLORS[order.orderStatus] ??
                             'bg-slate-100 text-slate-600 border-slate-200'
-                          }`}
+                          }
                         >
-                          {Object.values(ORDER_STATUS).map((s) => (
-                            <option key={s} value={s}>
-                              {ORDER_STATUS_LABELS[s]}
-                            </option>
-                          ))}
-                        </select>
+                          {ORDER_STATUS_LABELS[order.orderStatus] ??
+                            order.orderStatus}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3">
+                        {order.orderStatus === ORDER_STATUS.EN_PREPARATION &&
+                        order.pickupCode ? (
+                          <span className="inline-block rounded-lg border-2 border-orange-400 bg-orange-50 px-3 py-1.5 font-mono text-lg font-extrabold tracking-[0.2em] text-orange-700">
+                            {order.pickupCode}
+                          </span>
+                        ) : (
+                          <span className="text-sm text-slate-300">—</span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end">
@@ -282,8 +275,6 @@ export function OrdersPage() {
         <OrderDetailModal
           order={detailOrder}
           onClose={() => setDetailOrder(null)}
-          onStatusChange={handleStatusChange}
-          updating={statusMutation.isPending}
         />
       )}
     </div>

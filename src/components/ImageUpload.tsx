@@ -10,6 +10,8 @@ interface ImageUploadProps {
   className?: string;
   placeholder?: ReactNode;
   alt?: string;
+  label?: string;
+  hoverLabel?: string;
 }
 
 export function ImageUpload({
@@ -19,6 +21,8 @@ export function ImageUpload({
   className = 'h-32 w-full',
   placeholder,
   alt = '',
+  label = 'Cliquez pour envoyer',
+  hoverLabel = 'Changer',
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -62,7 +66,7 @@ export function ImageUpload({
       ) : (
         <div className="flex flex-col items-center gap-1 p-3 text-center text-slate-400">
           {placeholder ?? <Upload className="h-6 w-6" />}
-          <span className="text-xs">Cliquez pour envoyer</span>
+          <span className="text-xs">{label}</span>
         </div>
       )}
 
@@ -75,7 +79,7 @@ export function ImageUpload({
       {value && !uploading && (
         <div className="absolute inset-0 flex items-center justify-center gap-2 bg-slate-900/0 opacity-0 transition group-hover:bg-slate-900/40 group-hover:opacity-100">
           <span className="rounded-lg bg-white/90 px-2 py-1 text-xs font-medium text-slate-700">
-            Changer
+            {hoverLabel}
           </span>
           {onRemove && (
             <button

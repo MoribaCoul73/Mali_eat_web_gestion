@@ -154,6 +154,7 @@ export interface OrderDTO {
   promoCode?: string;
   driverName?: string;
   driverPhone?: string;
+  pickupCode?: string;
   securityCode?: string;
   discountAmount?: number;
   notes?: string;
